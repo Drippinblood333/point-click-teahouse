@@ -1,13 +1,14 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
-//
+// Momo's Teahouse — the entrypoint for this entry (Node 22, standard
+// library only). The game is this directory's game/ folder, plain static
+// files a desktop browser loads offline (game/index.html and its ES
+// modules, no library and no network request), and the program hands it in.
+// It copies game/ and screenshots/ from beside this file to /output and
+// writes /output/dossier.json, the summary the judge reads, with the
+// vendored make.fun library. The game itself is a hand-painted
+// point-and-click mystery: find the brass key in the fern, open the drawer
+// cabinet, and give the sealed letter to Momo the cat. Its four screenshots
+// (title, mid-game, the drawer opening, the ending) are staged renders of
+// the game's own code, taken with ?shot=start|play|drawer|end&seed=1.
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
@@ -49,6 +50,19 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// A short human-readable summary of what was handed in: the game files,
+// the screenshots and their sizes. Stdout only — nothing here changes the
+// bytes in /output, so two runs still write the same dossier.
+if (process.exitCode !== 1) {
+  const gameFiles = readdirSync(join(out, 'game'), { recursive: true }).filter((e) => typeof e === 'string');
+  const shots = readdirSync(join(out, 'screenshots'))
+    .filter((name) => !name.startsWith('.'))
+    .sort()
+    .map((name) => `${name} (${lstatSync(join(out, 'screenshots', name)).size.toLocaleString('en-US')} bytes)`);
+  console.log(`Momo's Teahouse: ${gameFiles.length} game entries, ${shots.length} screenshots -> ${out}`);
+  for (const shot of shots) console.log(`  screenshot: ${shot}`);
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
